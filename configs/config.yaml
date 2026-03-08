@@ -1,0 +1,82 @@
+project:
+  name: "spotify-track-recommender"
+  version: "1.0.0"
+  description: "Content-based + Collaborative Spotify Track Recommendation System"
+
+paths:
+  raw_data: "data/raw/spotify_tracks.csv"
+  processed_data: "data/processed/"
+  models: "models/"
+  outputs: "outputs/"
+
+data:
+  target_column: "track_genre"
+  track_id_col: "track_id"
+  track_name_col: "track_name"
+  artist_col: "artists"
+  album_col: "album_name"
+  
+  # Audio feature columns used for similarity
+  audio_features:
+    - "danceability"
+    - "energy"
+    - "loudness"
+    - "speechiness"
+    - "acousticness"
+    - "instrumentalness"
+    - "liveness"
+    - "valence"
+    - "tempo"
+    - "duration_ms"
+    - "time_signature"
+  
+  # Categorical features
+  categorical_features:
+    - "explicit"
+    - "key"
+    - "mode"
+  
+  # Metadata features (not used in similarity, only for display)
+  metadata_features:
+    - "track_name"
+    - "artists"
+    - "album_name"
+    - "track_genre"
+    - "popularity"
+
+preprocessing:
+  normalize_audio_features: true
+  scaler: "minmax"          # options: minmax, standard
+  handle_duplicates: true
+  drop_null_tracks: true
+
+recommendation:
+  default_n_recommendations: 10
+  max_recommendations: 50
+  
+  # Content-based settings
+  content_based:
+    similarity_metric: "cosine"   # options: cosine, euclidean
+    feature_weight:
+      audio: 0.7
+      genre: 0.3
+  
+  # Popularity-weighted re-ranking
+  popularity_boost: true
+  popularity_weight: 0.15
+
+model:
+  knn:
+    n_neighbors: 20
+    algorithm: "brute"
+    metric: "cosine"
+  
+  clustering:
+    n_clusters: 20
+    method: "kmeans"
+    random_state: 42
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_file: "outputs/spotify_recommender.log"
